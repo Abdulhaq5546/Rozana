@@ -22,13 +22,13 @@ Anyone with the address can open an empty planner. Nobody can see your data.
 
 Open it once with internet. After that it works offline. Until you do Part 3, each device has its own separate data, so use one main device.
 
-## Part 3: Connect Google Drive (about 15 minutes, can wait)
+## Part 3: Sign in with Google (1 minute on each device)
 
-In the planner, choose **On this device** at the top, then **Connect Google Drive**. The steps are there, with the exact address to copy. You do this once and use the same Client ID on every device.
+Choose **Sign in** at the top, then **Sign in with Google**. Your planner and files are saved in your own Google Drive, and devices signed in to the same account stay in sync. Google asks you to sign in again from time to time.
 
-Google's pages change their wording from time to time. What you need is: the Google Drive API and Google Calendar API enabled, an External app that is published, and a Web application client with your planner's address as an authorised redirect URI.
+Anyone else who uses Rozana signs in with their own Google account, and their data goes to their own Drive.
 
-Never share or paste the client secret. The planner does not need it.
+For the owner: the Google Client ID is near the top of `store.js`. It is public by design. It is registered for one web address, so if you move Rozana, add the new address under Clients in the Google Cloud console. Rozana does not use the client secret.
 
 ## Calendar and Reminders
 
