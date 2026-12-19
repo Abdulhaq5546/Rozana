@@ -54,13 +54,25 @@ async function getFile(id) { let b = await blobOf(id); if (b) return b; const m 
 /* ---------- Google sign-in (redirect; the access lasts about an hour) ---------- */
 const LS = { get: k => { try { return localStorage.getItem('planner-' + k) } catch { return null } }, set: (k, v) => { try { v == null ? localStorage.removeItem('planner-' + k) : localStorage.setItem('planner-' + k, v) } catch {} } };
 const home = () => location.origin + location.pathname.replace(/index\.html$/, '');
-let signErr = '';
-(() => { const h = new URLSearchParams(location.hash.slice(1)); if (!h.has('state') || !(h.has('access_token') || h.has('error'))) return; const good = h.get('state') == LS.get('state'); LS.set('state', null); history.replaceState(null, '', location.pathname);
-  if (good && h.get('access_token')) { if ((h.get('scope') || '').includes('drive.file')) { LS.set('on', '1'); LS.set('token', h.get('access_token')); LS.set('scope', h.get('scope')); LS.set('until', Date.now() + (+h.get('expires_in') || 3600) * 1000 - 60000) } else signErr = 'Google Drive access was not ticked. Sign in again and allow it.' } else signErr = h.get('error') == 'access_denied' ? 'Sign-in was cancelled.' : 'Google sign-in did not finish. Try again.' })();
 const token = () => +LS.get('until') > Date.now() ? LS.get('token') : null;
+let signErr = '', idle = () => true;
+(() => { const h = new URLSearchParams(location.hash.slice(1)); const quiet = LS.get('auto') == 'pending', back = LS.get('back') || ''; LS.set('back', null); if (!h.has('state') || !(h.has('access_token') || h.has('error'))) { if (quiet) LS.set('auto', 'off'); return } const good = h.get('state') == LS.get('state'); LS.set('state', null); history.replaceState(null, '', location.pathname + (/^#[a-z]+$/.test(back) ? back : ''));
+  if (good && h.get('access_token')) { if ((h.get('scope') || '').includes('drive.file')) { LS.set('on', '1'); LS.set('auto', null); LS.set('token', h.get('access_token')); LS.set('scope', h.get('scope')); LS.set('until', Date.now() + (+h.get('expires_in') || 3600) * 1000 - 60000) } else signErr = 'Google Drive access was not ticked. Sign in again and allow it.' } else signErr = h.get('error') == 'access_denied' ? 'Sign-in was cancelled.' : 'Google sign-in did not finish. Try again.';
+  if (quiet && !token()) { LS.set('auto', 'off'); signErr = '' } })();
 const DS = 'https://www.googleapis.com/auth/drive.file', CS = 'https://www.googleapis.com/auth/calendar.app.created';
-const signIn = () => { const st = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); LS.set('state', st); location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: ID, redirect_uri: home(), response_type: 'token', scope: DS + (LS.get('cal') ? ' ' + CS : ''), include_granted_scopes: 'true', state: st, ...(LS.get('mail') ? { login_hint: LS.get('mail') } : {}) }) };
-const signOut = () => { for (const k of ['token', 'until', 'mail', 'on', 'cal', 'scope', 'calok', 'calerr']) LS.set(k, null); show('local') };
+const signIn = quiet => { LS.set('back', location.hash); const st = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); LS.set('state', st); location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: ID, redirect_uri: home(), response_type: 'token', scope: DS + (LS.get('cal') ? ' ' + CS : ''), include_granted_scopes: 'true', state: st, ...(quiet === true ? { prompt: 'none' } : {}), ...(LS.get('mail') ? { login_hint: LS.get('mail') } : {}) }) };
+/* Google's access lasts about an hour and a site without a server cannot extend it in the background. So when the app is opened
+   with old access, it goes to Google and straight back without showing anything. It first checks that Google can be reached, so
+   an offline app is never left, and it stops trying on this device if Google wants the person to sign in. */
+let trying = false;
+async function renew(spare = 0) {
+  if (trying || !LS.get('on') || LS.get('auto') || !navigator.onLine || +LS.get('until') - spare > Date.now() || document.visibilityState != 'visible' || !idle()) return false;
+  trying = true; const c = new AbortController(), t = setTimeout(() => c.abort(), 4000);
+  try { await fetch('https://accounts.google.com/generate_204', { mode: 'no-cors', cache: 'no-store', signal: c.signal }) } catch { trying = false; return false } finally { clearTimeout(t) }
+  if (!idle() || busy) { trying = false; return false }
+  LS.set('auto', 'pending'); signIn(true); return true;
+}
+const signOut = () => { for (const k of ['auto', 'token', 'until', 'mail', 'on', 'cal', 'scope', 'calok', 'calerr']) LS.set(k, null); show('local') };
 
 /* ---------- Google Drive ---------- */
 const G = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files';
@@ -127,10 +139,10 @@ async function purge() { const old = [...mem.values()].filter(d => d.del && !ali
 async function backup(folder) { const d = new Date(), n = 'rozana-backup-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.json'; if (meta.backup == n || ![...mem.keys()].some(p => data(p))) return; const all = (await find('backup')).sort((a, b) => b.name.localeCompare(a.name)); if (!all.some(f => f.name == n)) { const g = c => Object.fromEntries([...mem.keys()].filter(p => p.startsWith(c + '/') && data(p)).map(p => [p.slice(c.length + 1), data(p)])); await send(null, { name: n, parents: [folder], appProperties: { planner: 'backup' } }, JSON.stringify({ app: 'my-daily-planner', version: 1, saved: d.toISOString(), items: g('items'), days: g('days'), settings: data('settings/main') || {} }), 'application/json'); for (const f of all.slice(6)) await trash(f.id) } await setMeta('backup', n) }
 
 addEventListener('online', () => later(300)); addEventListener('offline', () => LS.get('on') && show('offline'));
-document.addEventListener('visibilitychange', () => later(300)); setInterval(() => document.visibilityState == 'visible' && later(0), 60000);
-opened.then(() => sync()).catch(() => {});
+document.addEventListener('visibilitychange', async () => { if (!await renew()) later(300) }); setInterval(() => document.visibilityState == 'visible' && later(0), 60000);
+opened.then(async () => { await new Promise(r => setTimeout(r, 400)); if (!await renew(15 * 60000)) sync() }).catch(() => {});
 
-self.planner = { events: f => { events = f }, calendar: v => v === undefined ? !!LS.get('cal') : (LS.set('cal', v ? '1' : null), setMeta('calh', '')), open: async () => { await opened; return db }, addFile, getFile, has: async id => !!(await blobOf(id)), bin, restore, sync, signIn, signOut, home, client: () => !!LS.get('on'), mail: () => LS.get('mail'), status: f => { seen.push(f); f(status) },
+self.planner = { idle: f => { idle = f }, events: f => { events = f }, calendar: v => v === undefined ? !!LS.get('cal') : (LS.set('cal', v ? '1' : null), setMeta('calh', '')), open: async () => { await opened; return db }, addFile, getFile, has: async id => !!(await blobOf(id)), bin, restore, sync, signIn, signOut, home, client: () => !!LS.get('on'), mail: () => LS.get('mail'), status: f => { seen.push(f); f(status) },
   save: async (name, text, type) => { const f = new File([text], name, { type }); if (/iPhone|iPad|Android/.test(navigator.userAgent) && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return } catch (e) { if (e.name == 'AbortError') throw bad('declined') } } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000) } };
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

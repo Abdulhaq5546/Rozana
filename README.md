@@ -16,7 +16,7 @@ Open it once with internet. After that it works offline.
 
 ## Sign in (optional)
 
-Tap **Sign in**, then **Sign in with Google**. Your planner and files are saved in your own Google Drive, and devices signed in to the same account stay in sync. Google asks you to sign in again from time to time; your changes wait on your device until you do.
+Tap **Sign in**, then **Sign in with Google**. Your planner and files are saved in your own Google Drive, and devices signed in to the same account stay in sync. Rozana renews the Google access by itself when you open it. If it shows **Sign in**, tap it; your changes wait on your device until then.
 
 Without signing in, everything stays on the device you are using.
 
@@ -42,6 +42,6 @@ Rozana has no server, ads or tracking. The people who make it cannot see your da
 
 ## For the owner of this repository
 
-- **To update the app:** upload the changed files, then raise the number in the first line of code in `sw.js` (for example `planner-3` to `planner-4`). Devices get the new version after Rozana is reopened up to three times. Saved data is not affected.
+- **To update the app:** upload the changed files, then raise the number in the first line of code in `sw.js` (for example `planner-5` to `planner-6`). Devices get the new version after Rozana is reopened up to three times. Saved data is not affected.
 - **Keep the web address.** Saved data and Google sign-in belong to it, so do not rename or delete this repository.
 - **Google sign-in:** the Client ID near the top of `store.js` is public by design. Rozana does not use the client secret, so never upload it here.
