@@ -1,57 +1,47 @@
 # Rozana
 
-A personal planner that works offline. Your data stays in your browser and, if you connect it, in your own Google Drive. It does not use Claude.
+A personal planner for classes, deadlines, routines, goals and notes. It works offline.
 
-## Part 1: Put it online (about 5 minutes, on a computer)
+**Open it here: https://abdulhaq5546.github.io/Rozana/**
 
-1. Unzip the folder you downloaded.
-2. Sign in to github.com, choose **+** then **New repository**. Name it `rozana`, keep it **Public**, and choose **Create repository**. (Private also works if your account has GitHub Pro.)
-3. On the next page choose **uploading an existing file**. Drag in all the files from inside the folder, not the folder itself. Choose **Commit changes**.
-4. Open the repository's **Settings**, then **Pages**. Under **Branch** choose `main` and `/ (root)`, then **Save**.
-5. Wait two minutes and refresh that page. Your address appears: `https://YOUR-NAME.github.io/rozana/`
+You don't need to create a repository or download anything from this page.
 
-If you already put an earlier version online, keep that repository and its name. Upload these files over the old ones, so your address and saved data stay the same.
+## Install it
 
-Anyone with the address can open an empty planner. Nobody can see your data.
+- **iPhone:** open the link in Safari, tap Share, then **Add to Home Screen**. Always open Rozana from that icon.
+- **Android:** open the link in Chrome, open the menu, then choose **Install app** or **Add to Home screen**.
+- **PC:** open the link in Chrome or Edge and click the install icon in the address bar.
 
-## Part 2: Install it
+Open it once with internet. After that it works offline.
 
-- **iPhone:** open the address in Safari, choose Share, then **Add to Home Screen**. Always open it from that icon.
-- **Android:** open it in Chrome, open the menu, then **Install app** or **Add to Home screen**.
-- **PC:** open it in Chrome or Edge and choose the install icon in the address bar.
+## Sign in (optional)
 
-Open it once with internet. After that it works offline. Until you do Part 3, each device has its own separate data, so use one main device.
+Tap **Sign in**, then **Sign in with Google**. Your planner and files are saved in your own Google Drive, and devices signed in to the same account stay in sync. Google asks you to sign in again from time to time; your changes wait on your device until you do.
 
-## Part 3: Sign in with Google (1 minute on each device)
-
-Choose **Sign in** at the top, then **Sign in with Google**. Your planner and files are saved in your own Google Drive, and devices signed in to the same account stay in sync. Google asks you to sign in again from time to time.
-
-Anyone else who uses Rozana signs in with their own Google account, and their data goes to their own Drive.
-
-For the owner: the Google Client ID is near the top of `store.js`. It is public by design. It is registered for one web address, so if you move Rozana, add the new address under Clients in the Google Cloud console. Rozana does not use the client secret.
+Without signing in, everything stays on the device you are using.
 
 ## Calendar and Reminders
 
 Both are in Settings, under **Calendar and Reminders**.
 
-- **Calendar, automatic:** after Part 3, turn on **Send to Google Calendar**. Your classes, exams, events and deadlines go to a separate calendar named Rozana and follow your changes when Rozana syncs. To see it on an iPhone, add the same Google account in the iPhone's calendar settings. The steps are in the app.
-- **Calendar, one time:** **Make calendar file** works without a Google account.
-- **Apple Reminders:** make the shortcut described in the app once. After that, **Send to Reminders** adds your new tasks in one tap. It is one-way: ticking a task in Reminders does not tick it in Rozana.
+- **Google Calendar:** sends your classes, exams, events and deadlines to a separate calendar named Rozana.
+- **Calendar file:** adds them to any calendar once, without signing in.
+- **Apple Reminders:** sends tasks to your iPhone's Reminders with a shortcut you set up once.
 
 ## Keep your data safe
 
-- Clearing the browser's data, or deleting the iPhone app, removes what has not been synced.
-- Without Google Drive, save a backup now and then: Settings, then **Backup**. Backups do not include attached files.
-- With Google Drive, a backup is saved there each day you use it and the last 7 are kept, in the folder **Rozana**. Do not rename or edit `rozana-sync.json`.
-- Keep the same web address. Your data on each device belongs to that address.
+- Clearing the browser's data, or deleting the iPhone app, removes anything that has not been synced.
+- If you don't sign in, save a backup now and then: Settings, then **Backup**. Backups do not include attached files.
+- In Google Drive, do not rename or edit `rozana-sync.json`.
 
-## If you change the code
+## Privacy
 
-Edit the file on GitHub, then raise the number in the first line of code in `sw.js` (for example `planner-2` to `planner-3`). Without that, devices keep the old version. GitHub can take about ten minutes to show it. Then close and reopen the planner up to three times. Your saved data is not affected.
+Rozana has no server, ads or tracking. The people who make it cannot see your data. Read the [privacy policy](https://abdulhaq5546.github.io/Rozana/privacy.html).
 
-| File | What it does |
-|---|---|
-| `index.html` | The screens and buttons |
-| `store.js` | Saving, syncing and files |
-| `sw.js` | Opening without internet |
-| `manifest.webmanifest`, icons, `font.woff2` | Name, icon and lettering |
+---
+
+## For the owner of this repository
+
+- **To update the app:** upload the changed files, then raise the number in the first line of code in `sw.js` (for example `planner-3` to `planner-4`). Devices get the new version after Rozana is reopened up to three times. Saved data is not affected.
+- **Keep the web address.** Saved data and Google sign-in belong to it, so do not rename or delete this repository.
+- **Google sign-in:** the Client ID near the top of `store.js` is public by design. Rozana does not use the client secret, so never upload it here.
